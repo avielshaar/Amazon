@@ -1,105 +1,109 @@
-# Amazon Clone 🛒
+# Amazon Clone
 
-[![Live Demo](https://img.shields.io/badge/Live_Demo-View_App-00C7B7?style=for-the-badge&logo=vercel&logoColor=white)](https://amazon-frontend-liard.vercel.app/)
-[![GitHub](https://img.shields.io/badge/GitHub-Repository-181717?style=for-the-badge&logo=github)](https://github.com/avielshaar/Amazon)
-[![MERN Stack](https://img.shields.io/badge/Stack-MERN-informational?style=for-the-badge&logo=react)](https://react.dev/)
+A storefront on the MERN stack: a product catalog served by a REST API, a product page, a cart with stock checks, and JWT sign up / sign in. The React frontend and the Express backend are deployed separately on Vercel.
 
-> A full-stack MERN e-commerce web application featuring JWT authentication, product catalog search/filtering, persistent cart state management, and an end-to-end checkout workflow.
+This is a learning project, not a shop. It is a copy of the Amazon layout with a small catalog of seeded products.
 
----
+| | |
+| --- | --- |
+| Live storefront | https://amazon-frontend-liard.vercel.app/ |
+| API | https://amazon-backend-nine.vercel.app/api/v1/products |
 
-## 🔗 Project Links
-* **Live Demo:** [amazon-frontend-liard.vercel.app](https://amazon-frontend-liard.vercel.app/)
-* **GitHub Repository:** [github.com/avielshaar/Amazon](https://github.com/avielshaar/Amazon)
+## What it does
 
----
+- **Catalog.** The home page loads every product from the API and shows it as a grid of cards with image, title, star rating, review count, price and an Add to Cart button. A product with `countInStock: 0` shows a disabled Out of Stock button instead.
+- **Product page.** `/product/:token` fetches one product by its `token` field and shows the image, the description, a price and stock card, and Add to Cart. Adding from here goes straight to the cart.
+- **Cart.** Items, quantities and the subtotal live in React context (`useReducer`) and are mirrored to `localStorage`, so the cart survives a reload. The plus button asks the API for the product before it increases the quantity, and refuses to go past `countInStock`. The minus button stops at one, and the trash button removes the item.
+- **Accounts.** Sign up hashes the password with bcrypt on the server and returns a JWT (7 day expiry). Sign in checks the password against the hash and returns the same shape: user id, name, email and token. The header shows the name and a sign out option that clears the stored user and cart.
+- **Feedback.** Toasts for API errors, a spinner while a request is in flight, and a message box when a request fails.
 
-## ✨ Features
+## Where the cart stops
 
-- **User Authentication & Authorization**: Secure registration, login, and user profile management using JSON Web Tokens (JWT) and bcrypt password hashing.
-- **Product Catalog & Filtering**: Dynamic product browsing, categorized search/filtering, and detailed product views with dynamic meta tags (`react-helmet-async`).
-- **Persistent Shopping Cart**: Client-side state management preserving cart items across user sessions using React Context API and `useReducer`.
-- **Order & Checkout Pipeline**: Complete multi-step checkout flow covering shipping details, payment selection, order creation, and summary.
-- **Responsive UI & Feedback**: Mobile-friendly layout built with `react-bootstrap` and interactive notifications via `react-toastify`.
+The checkout button on the cart page sends you to `/signin?redirect=/shipping`, and there is no `/shipping` route, no order model, and no payment step. `src/Pages/Shipping.jsx` contains a shipping form, but it is not mounted in `App.jsx` and its submit handler navigates to a `/payment` route that does not exist either. So the flow ends at the cart by design of what was built, not by a bug in the cart itself.
 
----
+Two other pieces are placeholders: the search box in the header has no handler, and no route is protected by the token (the API checks the password at sign in, but product requests are public).
 
-## 🛠️ Tech Stack
+## API
 
-### Frontend
-- **Framework & Tooling**: React 18, Vite
-- **Routing**: `react-router-dom`, `react-router-bootstrap`
-- **UI Components & Styling**: `react-bootstrap`, Bootstrap 5
-- **State Management**: React Context API + `useReducer`
-- **Utilities**: `axios`, `react-helmet-async`, `react-toastify`
+| Method | Path | What it does |
+| --- | --- | --- |
+| GET | `/api/v1/products` | Every product |
+| GET | `/api/v1/products/:id` | One product by Mongo id |
+| GET | `/api/v1/products/token/:token` | One product by its `token` field |
+| POST | `/api/v1/users/signup` | Create a user, returns the user and a JWT |
+| POST | `/api/v1/users/signin` | Check credentials, returns the user and a JWT |
+| GET | `/api/v1/seed` | Delete all users and products, then re-insert `backend/data.js` |
 
-### Backend
-- **Runtime & Server**: Node.js, Express.js
-- **Database**: MongoDB with Mongoose ODM
-- **Security & Authentication**: `jsonwebtoken` (JWT), `bcryptjs`
-- **Middleware**: `cors`, `dotenv`, `express-async-handler`, `nodemon`
+The seed route is a development convenience and is open. Do not leave it enabled on a database you care about.
 
----
-
-## 📂 Project Structure
+## Project layout
 
 ```
 Amazon/
 ├── backend/
-│   ├── controllers/       # Request handlers
-│   ├── models/            # Mongoose schemas (User, Product, Order)
-│   ├── routes/            # Express REST endpoints
-│   ├── data.js            # Seed data
-│   ├── index.js           # Server entry point
-│   └── package.json
-├── frontend/
-│   ├── public/
-│   ├── src/
-│   │   ├── components/    # Reusable UI components
-│   │   ├── pages/         # Views (Home, Product, Cart, Shipping, etc.)
-│   │   ├── Store.jsx      # Global context & reducer
-│   │   ├── App.jsx
-│   │   └── main.jsx
-│   ├── index.html
-│   ├── vite.config.js
-│   └── package.json
-└── README.md
+│   ├── controllers/     products, users, seed
+│   ├── models/          Product, User
+│   ├── routes/          productsRouter, usersRouter, seedRouter
+│   ├── data.js          seed catalog and one admin user
+│   ├── utils.js         JWT signing
+│   ├── index.js         Express app, Mongo connection
+│   └── vercel.json      serverless entry
+└── frontend/
+    ├── src/
+    │   ├── Components/  cart, product, header, footer, rating, search box
+    │   ├── Pages/       HomePage, Description, Cart, SignIn, SignUp, Shipping
+    │   ├── Reducers/    home page, product page, store
+    │   ├── Store.jsx    context + useReducer
+    │   └── main.jsx     axios base URL per environment
+    └── vite.config.js
 ```
 
----
+## Run it locally
 
-## ⚙️ Environment Variables
+You need Node.js 18 or newer and a MongoDB database (local or Atlas).
 
-Create a `backend/.env` file:
+Backend:
 
-```env
-PORT=5000
-MONGODB_URI=mongodb://localhost:27017/amazon_clone
-JWT_SECRET=your_jwt_secret_key
-```
-
----
-
-## 🚀 Getting Started
-
-### 1. Setup Backend
 ```bash
 cd backend
 npm install
+# create backend/.env, see the variables below
 npm run dev
 ```
-*Backend runs on `http://localhost:5000`.*
 
-### 2. Setup Frontend
+`npm run dev` runs `nodemon index.js`, which reads `PORT` (default 8080) and serves `/api/v1/*`.
+
+Frontend:
+
 ```bash
-cd ../frontend
+cd frontend
 npm install
 npm run dev
 ```
-*Frontend runs on `http://localhost:5173`.*
 
----
+Vite serves on port 5173 and proxies nothing: `src/main.jsx` sets `axios.defaults.baseURL` to `http://localhost:8080` in development and to the deployed backend in a production build.
 
-## 👥 Contributors
-- **Aviel Shaar** ([@avielshaar](https://github.com/avielshaar))
-- **Ori Bennett** ([@OriBennett](https://github.com/OriBennett))
+Then load the catalog once by opening `http://localhost:8080/api/v1/seed`. Without that call the database is empty and the home page renders an empty grid.
+
+## Environment variables
+
+`backend/.env`:
+
+```env
+PORT=8080
+MONGO_CONNECTION_STRING=mongodb+srv://<user>:<password>@<cluster>/Amazon
+JWT_PW=replace_with_a_long_random_string
+```
+
+The code reads `MONGO_CONNECTION_STRING` and `JWT_PW`. The names matter: `JWT_SECRET` is not used.
+
+## Deployment
+
+The frontend is a static Vite build on Vercel, with `frontend/vercel.json` rewriting every path to `index.html` so client side routes resolve. The backend is a second Vercel project built from `backend/vercel.json`, which builds `*.js` with `@vercel/node`. The deployed frontend points at `https://amazon-backend-nine.vercel.app`.
+
+The backend allows every origin (`cors()` with no options) and accepts JSON and urlencoded bodies.
+
+## Contributors
+
+- Aviel Shaar ([@avielshaar](https://github.com/avielshaar))
+- Ori Bennett ([@OriBennett](https://github.com/OriBennett))
