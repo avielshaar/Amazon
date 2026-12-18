@@ -32,19 +32,18 @@ Two other pieces are placeholders: the search box in the header has no handler, 
 | GET | `/api/v1/products/token/:token` | One product by its `token` field |
 | POST | `/api/v1/users/signup` | Create a user, returns the user and a JWT |
 | POST | `/api/v1/users/signin` | Check credentials, returns the user and a JWT |
-| GET | `/api/v1/seed` | Delete all users and products, then re-insert `backend/data.js` |
 
-The seed route is a development convenience and is open. Do not leave it enabled on a database you care about.
+There is no seed endpoint: an earlier unauthenticated one that wiped and re-inserted the database was removed for security. `backend/data.js` holds only the product catalog, for local use.
 
 ## Project layout
 
 ```
 Amazon/
 ├── backend/
-│   ├── controllers/     products, users, seed
+│   ├── controllers/     products, users
 │   ├── models/          Product, User
-│   ├── routes/          productsRouter, usersRouter, seedRouter
-│   ├── data.js          seed catalog and one admin user
+│   ├── routes/          productsRouter, usersRouter
+│   ├── data.js          product catalog (local use only, not served)
 │   ├── utils.js         JWT signing
 │   ├── index.js         Express app, Mongo connection
 │   └── vercel.json      serverless entry
@@ -83,7 +82,7 @@ npm run dev
 
 Vite serves on port 5173 and proxies nothing: `src/main.jsx` sets `axios.defaults.baseURL` to `http://localhost:8080` in development and to the deployed backend in a production build.
 
-Then load the catalog once by opening `http://localhost:8080/api/v1/seed`. Without that call the database is empty and the home page renders an empty grid.
+Note: there is no HTTP seed endpoint, so a fresh local database starts empty and the home page renders an empty grid until products are inserted into MongoDB directly (the catalog in `backend/data.js` can be loaded with a local script).
 
 ## Environment variables
 

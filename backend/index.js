@@ -2,7 +2,6 @@ import express from 'express';
 import cors from 'cors';
 import mongoose from 'mongoose';
 import dotenv from 'dotenv';
-import seedRouter from './routes/seedRouter.js';
 import productsRouter from './routes/productsRouter.js';
 import usersRouter from './routes/usersRouter.js';
 
@@ -25,7 +24,6 @@ mongoose
   });
 
 //routes:
-app.use('/api/v1/seed', seedRouter);
 app.use('/api/v1/products', productsRouter);
 app.use('/api/v1/users', usersRouter);
 

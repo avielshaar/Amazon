@@ -1,7 +1,1 @@
-import express from "express";
-import seedData from "../controllers/seedController.js";
-
-const seedRouter = express.Router();
-seedRouter.get("/", seedData);
-
-export default seedRouter;
+// Removed: see controllers/seedController.js. No seed route is registered.

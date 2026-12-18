@@ -1,5 +1,3 @@
-import bcrypt from "bcryptjs";
-
 const data = {
   products: [
     {
@@ -553,17 +551,6 @@ const data = {
         rate: 2.9,
         count: 502,
       },
-    },
-  ],
-  users: [
-    {
-      name: "Admin",
-      email: "admin@example.com",
-      password: bcrypt.hashSync("1234"),
-      _id: "64379be3274e949864ae7779",
-      __v: 0,
-      createdAt: "2023-04-13T06:06:27.929Z",
-      updatedAt: "2023-04-13T06:06:27.929Z",
     },
   ],
 };
